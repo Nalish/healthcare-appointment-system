@@ -1,20 +1,31 @@
 
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { requireRole } from "@/lib/authorization";
+import { getDemoUser } from "@/lib/demo-user";
 import { UserRole } from "@/generated/prisma/client";
 
 // GET: Retrieve active doctor profiles
 export async function GET() {
   try {
-    const { response } = await requireRole([
-      UserRole.PATIENT,
-      UserRole.DOCTOR,
-      UserRole.ADMIN,
-    ]);
+    const demoUser = await getDemoUser();
 
-    if (response) {
-      return response;
+    if (!demoUser || !demoUser.isActive) {
+      return NextResponse.json(
+        { message: "Demo user not found or inactive." },
+        { status: 401 }
+      );
+    }
+
+    // Patients, doctors and administrators can view doctors.
+    if (
+      demoUser.role !== UserRole.PATIENT &&
+      demoUser.role !== UserRole.DOCTOR &&
+      demoUser.role !== UserRole.ADMIN
+    ) {
+      return NextResponse.json(
+        { message: "You are not authorized to view doctors." },
+        { status: 403 }
+      );
     }
 
     const doctors = await prisma.doctor.findMany({
@@ -53,11 +64,48 @@ export async function GET() {
 // POST: Create a doctor profile (Admin only)
 export async function POST(request: Request) {
   try {
-    const { response } = await requireRole([UserRole.ADMIN]);
+    // const { response } = await requireRole([UserRole.ADMIN]);
 
-    if (response) {
-      return response;
-    }
+    // if (response) {
+    //   return response;
+    // }
+
+
+    // const user = await getDemoUser();
+
+// if (!user || !user.isActive) {
+//   return NextResponse.json(
+//     { message: "Demo user not found or inactive." },
+//     { status: 401 }
+//   );
+// }
+
+// if (
+//   user.role !== UserRole.PATIENT &&
+//   user.role !== UserRole.DOCTOR &&
+//   user.role !== UserRole.ADMIN
+// ) {
+//   return NextResponse.json(
+//     { message: "You are not authorized to view doctors." },
+//     { status: 403 }
+//   );
+// }
+
+const demoUser = await getDemoUser();
+
+if (!demoUser || !demoUser.isActive) {
+  return NextResponse.json(
+    { message: "Demo user not found or inactive." },
+    { status: 401 }
+  );
+}
+
+if (demoUser.role !== UserRole.ADMIN) {
+  return NextResponse.json(
+    { message: "Only administrators can create doctor profiles." },
+    { status: 403 }
+  );
+}
 
     const body: unknown = await request.json();
 

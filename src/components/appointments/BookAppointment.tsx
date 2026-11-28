@@ -279,17 +279,18 @@ export default function BookAppointment() {
     setSubmitting(true);
 
     try {
-      const response = await fetch("/api/appointments", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          doctorId,
-          startTime: startTime.toISOString(),
-          reason: reason.trim() || null,
-        }),
-      });
+     const response = await fetch("/api/appointments", {
+  method: "POST",
+  cache: "no-store",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    doctorId,
+    startTime: startTime.toISOString(),
+    reason: reason.trim() || null,
+  }),
+});
 
       const result = await response.json();
 

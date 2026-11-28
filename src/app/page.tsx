@@ -1,5 +1,5 @@
 
-import { loginAction, signUpAction } from "@/app/actions/auth";
+import { loginAction } from "@/app/actions/auth";
 
 export default function HomePage() {
   return (
@@ -20,18 +20,18 @@ export default function HomePage() {
           <form action={loginAction}>
             <button
               type="submit"
-              className="rounded-lg px-5 py-2.5 font-semibold text-blue-700 hover:bg-blue-50"
+              className="rounded-lg border border-blue-700 px-5 py-2.5 font-semibold text-blue-700 hover:bg-blue-50"
             >
               Login
             </button>
           </form>
 
-          <form action={signUpAction}>
+          <form action={loginAction}>
             <button
               type="submit"
               className="rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white hover:bg-blue-800"
             >
-              Sign Up
+              Get Started
             </button>
           </form>
         </div>
@@ -58,7 +58,7 @@ export default function HomePage() {
             </p>
 
             <div className="mt-8 flex flex-wrap gap-4">
-              <form action={signUpAction}>
+              <form action={loginAction}>
                 <button
                   type="submit"
                   className="rounded-lg bg-blue-700 px-8 py-3.5 font-semibold text-white shadow-md hover:bg-blue-800"
@@ -178,9 +178,9 @@ export default function HomePage() {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-700 text-xl font-bold text-white">
                 01
               </div>
-              <h3 className="mt-5 text-xl font-bold">Create an Account</h3>
+              <h3 className="mt-5 text-xl font-bold">Access Your Account</h3>
               <p className="mt-3 text-slate-600">
-                Sign up securely using our authentication platform.
+                Access the healthcare platform through demo authentication.
               </p>
             </div>
 
@@ -219,7 +219,7 @@ export default function HomePage() {
           managing your healthcare appointments.
         </p>
 
-        <form action={signUpAction}>
+        <form action={loginAction}>
           <button
             type="submit"
             className="mt-8 rounded-lg bg-white px-8 py-3.5 font-bold text-blue-700 hover:bg-blue-50"
@@ -230,11 +230,11 @@ export default function HomePage() {
       </section>
 
       {/* Footer */}
-    <footer className="bg-slate-900 px-6 py-8 text-center text-slate-400">
-  <p>
-    © 2026 HealthCare Appointment System. All rights reserved.
-  </p>
-</footer>
+      <footer className="bg-slate-900 px-6 py-8 text-center text-slate-400">
+        <p>
+          © 2026 HealthCare Appointment System. All rights reserved.
+        </p>
+      </footer>
 
     </main>
   );

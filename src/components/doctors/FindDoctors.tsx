@@ -23,37 +23,52 @@ export default function FindDoctors() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const fetchDoctors = async () => {
+    async function fetchDoctors() {
       try {
-        const response = await fetch("/api/doctors");
+        setLoading(true);
+        setError("");
+
+        const response = await fetch("/api/doctors", {
+          cache: "no-store",
+        });
+
+        const result = await response.json();
 
         if (!response.ok) {
-          throw new Error("Failed to fetch doctors.");
+          throw new Error(
+            result.message || "Failed to fetch doctors."
+          );
         }
 
-        const data: Doctor[] = await response.json();
-
-        setDoctors(data);
+        setDoctors(result);
       } catch (err) {
         setError(
           err instanceof Error
             ? err.message
-            : "Something went wrong."
+            : "Something went wrong while fetching doctors."
         );
       } finally {
         setLoading(false);
       }
-    };
+    }
 
     fetchDoctors();
   }, []);
 
   if (loading) {
-    return <p>Loading doctors...</p>;
+    return (
+      <p className="text-gray-500">
+        Loading doctors...
+      </p>
+    );
   }
 
   if (error) {
-    return <p>{error}</p>;
+    return (
+      <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        {error}
+      </div>
+    );
   }
 
   return (
@@ -63,21 +78,27 @@ export default function FindDoctors() {
           Find Doctors
         </h1>
 
-        <p className="text-gray-500 mt-1">
+        <p className="mt-1 text-gray-500">
           Browse our doctors and find the right specialist for you.
         </p>
       </div>
 
       {doctors.length === 0 ? (
-        <p className="text-gray-500">
-          No doctors are currently available.
-        </p>
+        <div className="rounded-lg border border-gray-200 bg-white p-8 text-center">
+          <h2 className="font-semibold text-gray-800">
+            No doctors available
+          </h2>
+
+          <p className="mt-2 text-sm text-gray-500">
+            There are currently no active doctors in the system.
+          </p>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {doctors.map((doctor) => (
             <div
               key={doctor.id}
-              className="border rounded-lg p-5 space-y-3"
+              className="space-y-3 rounded-lg border border-gray-200 bg-white p-5"
             >
               <h2 className="text-lg font-semibold">
                 Dr. {doctor.user.fullName}
@@ -98,10 +119,12 @@ export default function FindDoctors() {
                 </p>
               )}
 
-              <p className="text-sm text-gray-500">
-                Consultation duration:{" "}
-                {doctor.consultationDurationMinutes} minutes
-              </p>
+              <div className="border-t border-gray-100 pt-3">
+                <p className="text-sm text-gray-500">
+                  Consultation duration:{" "}
+                  {doctor.consultationDurationMinutes} minutes
+                </p>
+              </div>
             </div>
           ))}
         </div>

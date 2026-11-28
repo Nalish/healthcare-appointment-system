@@ -16,11 +16,11 @@ const navigationByRole: Record<
 > = {
 PATIENT: [
   { label: "Overview", href: "/dashboard" },
-  { label: "Book Appointment", href: "/dashboard/appointments/book" },
+  // { label: "Book Appointment", href: "/dashboard/appointments/book" },
   { label: "My Appointments", href: "/dashboard/appointments" },
   { label: "Find Doctors", href: "/dashboard/doctors" },
   { label: "Departments", href: "/dashboard/departments" },
-  { label: "Notifications", href: "/dashboard/notifications" },
+  // { label: "Notifications", href: "/dashboard/Notifications" },
 ],
 
   DOCTOR: [

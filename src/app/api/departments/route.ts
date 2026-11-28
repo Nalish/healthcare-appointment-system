@@ -1,20 +1,31 @@
 
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { requireRole } from "@/lib/authorization";
+import { getDemoUser } from "@/lib/demo-user";
 import { UserRole } from "@/generated/prisma/client";
 
 // GET: Retrieve all departments
+// GET: Retrieve all departments
 export async function GET() {
   try {
-    const { response } = await requireRole([
-      UserRole.PATIENT,
-      UserRole.DOCTOR,
-      UserRole.ADMIN,
-    ]);
+    const demoUser = await getDemoUser();
 
-    if (response) {
-      return response;
+    if (!demoUser || !demoUser.isActive) {
+      return NextResponse.json(
+        { message: "Demo user not found or inactive." },
+        { status: 401 }
+      );
+    }
+
+    if (
+      demoUser.role !== UserRole.PATIENT &&
+      demoUser.role !== UserRole.DOCTOR &&
+      demoUser.role !== UserRole.ADMIN
+    ) {
+      return NextResponse.json(
+        { message: "You are not authorized to view departments." },
+        { status: 403 }
+      );
     }
 
     const departments = await prisma.department.findMany({
@@ -37,26 +48,26 @@ export async function GET() {
 // POST: Create a department (Admin only)
 export async function POST(request: Request) {
   try {
-    const { response } = await requireRole([UserRole.ADMIN]);
+    const demoUser = await getDemoUser();
 
-    if (response) {
-      return response;
-    }
-
-    const body: unknown = await request.json();
-
-    if (
-      typeof body !== "object" ||
-      body === null ||
-      Array.isArray(body)
-    ) {
+    if (!demoUser || !demoUser.isActive) {
       return NextResponse.json(
-        { message: "Request body must be a JSON object." },
-        { status: 400 }
+        { message: "Demo user not found or inactive." },
+        { status: 401 }
       );
     }
 
+    if (demoUser.role !== UserRole.ADMIN) {
+      return NextResponse.json(
+        { message: "Only administrators can create departments." },
+        { status: 403 }
+      );
+    }
+
+    const body = await request.json();
     const data = body as Record<string, unknown>;
+
+    // Keep the rest of your existing validation and creation logic.
 
     const name =
       typeof data.name === "string" ? data.name.trim() : "";

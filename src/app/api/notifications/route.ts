@@ -1,11 +1,9 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import  prisma  from "@/lib/prisma";
-import { NotificationType } from "@/generated/prisma/enums";
+import prisma from "@/lib/prisma";
+import { NotificationType } from "@/generated/prisma/client";
 
-
-
-// GET: List notifications for a user
+// GET: List notifications for a seeded user
 export async function GET(request: NextRequest) {
   try {
     const userId = request.nextUrl.searchParams.get("userId");
@@ -37,7 +35,6 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    
 
     const { userId, appointmentId, type, title, message } = body;
 
@@ -50,18 +47,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
-if (
-  typeof type !== "string" ||
-  !Object.values(NotificationType).includes(
-    type as NotificationType
-  )
-) {  {
+    // Validate notification type
+    if (
+      typeof type !== "string" ||
+      !Object.values(NotificationType).includes(
+        type as NotificationType
+      )
+    ) {
       return NextResponse.json(
         { message: "Invalid notification type." },
         { status: 400 }
       );
     }
 
+    // Validate title and message
     if (
       typeof title !== "string" ||
       !title.trim() ||
@@ -74,6 +73,7 @@ if (
       );
     }
 
+    // Check whether the user exists in seeded data
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { id: true },
@@ -86,6 +86,7 @@ if (
       );
     }
 
+    // Validate appointment if provided
     if (appointmentId !== undefined && appointmentId !== null) {
       const appointment = await prisma.appointment.findUnique({
         where: { id: appointmentId },
@@ -104,14 +105,21 @@ if (
       data: {
         userId,
         appointmentId: appointmentId ?? null,
-        type,
+        type: type as NotificationType,
         title: title.trim(),
         message: message.trim(),
       },
     });
 
     return NextResponse.json(notification, { status: 201 });
-    } }catch (error) {
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      return NextResponse.json(
+        { message: "Invalid JSON request body." },
+        { status: 400 }
+      );
+    }
+
     console.error("Error creating notification:", error);
 
     return NextResponse.json(

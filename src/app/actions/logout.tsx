@@ -4,6 +4,6 @@ import { signOut } from "@/auth";
 
 export async function handleSignOut() {
   await signOut({
-    redirectTo: "/api/auth/keycloak-logout",
+    redirectTo: "/",
   });
 }

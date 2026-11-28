@@ -1,9 +1,9 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { requireRole } from "@/lib/authorization";
+// { requireRole } from "@/lib/authorization";
 import { UserRole, AppointmentStatus } from "@/generated/prisma/client";
-
+import { getDemoUser } from "@/lib/demo-user";
 
 function getNairobiTimeParts(date: Date) {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -46,23 +46,38 @@ function getNairobiTimeParts(date: Date) {
 export async function GET() {
   try {
     // Step 1: Authenticate the user and check their role
-    const { user, response } = await requireRole([
-      UserRole.PATIENT,
-      UserRole.DOCTOR,
-      UserRole.ADMIN,
-    ]);
+    // const { user, response } = await requireRole([
+    //   UserRole.PATIENT,
+    //   UserRole.DOCTOR,
+    //   UserRole.ADMIN,
+    // ]);
 
-    if (response) {
-      return response;
-    }
+    // if (response) {
+    //   return response;
+    // }
 
-    // Step 2: Ensure doctors have a doctor profile
-    if (user.role === UserRole.DOCTOR && !user.doctorProfile) {
-      return NextResponse.json(
-        { message: "Doctor profile not found." },
-        { status: 403 }
-      );
-    }
+    // // Step 2: Ensure doctors have a doctor profile
+    // if (user.role === UserRole.DOCTOR && !user.doctorProfile) {
+    //   return NextResponse.json(
+    //     { message: "Doctor profile not found." },
+    //     { status: 403 }
+    //   );
+    // }
+    const user = await getDemoUser();
+
+if (!user || !user.isActive) {
+  return NextResponse.json(
+    { message: "Demo user not found or inactive." },
+    { status: 401 }
+  );
+}
+
+if (![UserRole.PATIENT, UserRole.DOCTOR, UserRole.ADMIN].includes(user.role)) {
+  return NextResponse.json(
+    { message: "Unauthorized." },
+    { status: 403 }
+  );
+}
 
     // Step 3: Apply role-specific appointment filtering
     const where =
@@ -120,14 +135,33 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     // Step 1: Authenticate and authorize the requester
-    const { user, response } = await requireRole([
-      UserRole.PATIENT,
-      UserRole.ADMIN,
-    ]);
+    // const { user, response } = await requireRole([
+    //   UserRole.PATIENT,
+    //   UserRole.ADMIN,
+    // ]);
 
-    if (response) {
-      return response;
-    }
+    // if (response) {
+    //   return response;
+    // }
+
+    const user = await getDemoUser();
+
+if (!user || !user.isActive) {
+  return NextResponse.json(
+    { message: "Demo user not found or inactive." },
+    { status: 401 }
+  );
+}
+
+if (
+  user.role !== UserRole.PATIENT &&
+  user.role !== UserRole.ADMIN
+) {
+  return NextResponse.json(
+    { message: "You are not authorized to book appointments." },
+    { status: 403 }
+  );
+}
 
     // Step 2: Read request body
     const body = await request.json();
