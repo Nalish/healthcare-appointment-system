@@ -1,7 +1,6 @@
 
 import { Suspense } from "react";
-import { auth } from "@/auth";
-import { redirect } from "next/navigation";
+import { getDemoUser } from "@/lib/demo-user";
 import Notifications from "@/components/notifications/Notifications";
 
 export default function NotificationsPage() {
@@ -13,13 +12,11 @@ export default function NotificationsPage() {
 }
 
 async function NotificationsContent() {
-  const session = await auth();
+  const demoUser = await getDemoUser();
 
-  const userId = session?.user?.id;
-
-  if (!userId) {
-    redirect("/signin");
+  if (!demoUser || !demoUser.isActive) {
+    return <p>Demo user not found or inactive.</p>;
   }
 
-  return <Notifications userId={userId} />;
+  return <Notifications userId={demoUser.id} />;
 }

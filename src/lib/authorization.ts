@@ -1,53 +1,18 @@
 
-import { auth } from "@/auth";
-import prisma from "@/lib/prisma";
+import { getDemoUser } from "@/lib/demo-user";
 import { UserRole } from "@/generated/prisma/client";
 import { NextResponse } from "next/server";
 
-// Define the information we need about an authenticated user
-const userSelect = {
-  id: true,
-  email: true,
-  fullName: true,
-  role: true,
-  isActive: true,
-  doctorProfile: {
-    select: {
-      id: true,
-    },
-  },
-};
-
-// Retrieve and verify the currently authenticated user
+// Retrieve the seeded demo user
 export async function getCurrentUser() {
-  const session = await auth();
+  const user = await getDemoUser();
 
-  // Check whether the user is authenticated
-  const userId = session?.user?.id;
-
-  if (!userId) {
-    return {
-      user: null,
-      response: NextResponse.json(
-        { message: "Authentication required." },
-        { status: 401 }
-      ),
-    };
-  }
-
-  // Retrieve the latest user information from the database
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: userSelect,
-  });
-
-  // Check whether the account exists and is active
   if (!user || !user.isActive) {
     return {
       user: null,
       response: NextResponse.json(
-        { message: "Your account is inactive or unavailable." },
-        { status: 403 }
+        { message: "Demo user not found or inactive." },
+        { status: 401 }
       ),
     };
   }
@@ -58,16 +23,14 @@ export async function getCurrentUser() {
   };
 }
 
-// Check whether the authenticated user has an allowed role
+// Check whether the seeded user has an allowed role
 export async function requireRole(allowedRoles: UserRole[]) {
   const result = await getCurrentUser();
 
-  // Return authentication errors
   if (result.response) {
     return result;
   }
 
-  // Check the user's current database role
   if (!allowedRoles.includes(result.user.role)) {
     return {
       user: null,
