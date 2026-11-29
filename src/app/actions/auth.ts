@@ -1,16 +1,11 @@
-
 "use server";
 
-import { signIn } from "@/auth";
+import { redirect } from "next/navigation";
 
 export async function loginAction() {
-  await signIn("credentials", {
-    email: process.env.DEMO_USER_EMAIL,
-    redirectTo: "/dashboard",
-  });
+  redirect("/dashboard");
 }
 
 export async function signUpAction() {
-  // Registration is disabled during demo mode.
-  await loginAction();
+  redirect("/dashboard");
 }

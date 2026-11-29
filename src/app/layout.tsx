@@ -1,16 +1,21 @@
 
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import "./global.css";
 
 export const metadata: Metadata = {
-  title: "Healthcare Appointment System",
-  description: "Manage healthcare appointments efficiently.",
+  title: {
+    default: "Healthcare Appointment System",
+    template: "%s | Healthcare Appointment System",
+  },
+  description:
+    "A healthcare appointment management system that makes booking and managing appointments easier.",
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   return (
     <html lang="en">
