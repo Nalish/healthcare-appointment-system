@@ -1,4 +1,5 @@
 
+import { Suspense } from "react";
 import Sidebar from "@/components/layout/Sidebar";
 import Header from "@/components/layout/Header";
 
@@ -16,7 +17,9 @@ export default function DashboardLayout({
 
   return (
     <div className="flex min-h-screen bg-gray-50">
-      <Sidebar role={demoUser.role} />
+      <Suspense fallback={<aside className="w-64 bg-primary-dark" />}>
+        <Sidebar role={demoUser.role} />
+      </Suspense>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Header
